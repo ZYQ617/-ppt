@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0808">
+<meta name="description" content="《雀影残章》——一桩写在书里的谋杀。悬疑推理主题演示，红黑白高对比剪影风格。">
+<title>雀影残章 · 一桩写在书里的谋杀</title>
+<style>
+/* ============================================================
+   THE MAGPIE'S LAST CHAPTER / 雀影残章
+   Single-file presentation · 1280x720 design grid · --u = scale unit
+   ============================================================ */
+:root{
+  --ink:#0a0808;
+  --ink2:#121011;
+  --paper:#f2ede4;
+  --white:#f7f4ee;
+  --grey:#8c857c;
+  --grey2:#5b5650;
+  --blood:#c1121f;
+  --blood2:#e22335;
+  --blood-dark:#6d0712;
+  --u:1px;
+  --serif:"Noto Serif CJK SC","Songti SC","STSong","SimSun",Georgia,"Times New Roman",serif;
+  --sans:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",Helvetica,Arial,sans-serif;
+  --lat:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--white)}
+body{font-family:var(--serif);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::-webkit-scrollbar{display:none}
+button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+.svg-defs{position:absolute;width:0;height:0;overflow:hidden}
+
+/* ---------- global atmosphere ---------- */
+.grain{
+  position:fixed;inset:-60%;width:220%;height:220%;z-index:60;pointer-events:none;opacity:.19;
+  mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.62'/%3E%3C/svg%3E");
+  animation:grainmove 7s steps(7) infinite;
+}
+@keyframes grainmove{
+  0%{transform:translate(0,0)}14%{transform:translate(-3%,2%)}28%{transform:translate(2%,-3%)}
+  42%{transform:translate(-2%,-2%)}57%{transform:translate(3%,1%)}71%{transform:translate(-1%,3%)}
+  85%{transform:translate(2%,2%)}100%{transform:translate(0,0)}
+}
+.vignette{position:fixed;inset:0;z-index:55;pointer-events:none;
+  background:radial-gradient(ellipse 78% 72% at 50% 48%,transparent 30%,rgba(0,0,0,.42) 72%,rgba(0,0,0,.93) 100%)}
+.scanlines{position:fixed;inset:0;z-index:56;pointer-events:none;opacity:.13;
+  background:repeating-linear-gradient(to bottom,rgba(255,255,255,.09) 0 1px,transparent 1px 4px)}
+.feathers{position:fixed;inset:0;z-index:54;pointer-events:none;overflow:hidden}
+.feathers svg{position:absolute;height:calc(76*var(--u));width:calc(30*var(--u));fill:none;stroke:rgba(242,237,228,.20);stroke-width:1.4;animation:fall linear infinite}
+.feathers .f1{left:12%;top:-12%;animation-duration:22s;animation-delay:-6s}
+.feathers .f2{left:78%;top:-12%;animation-duration:29s;animation-delay:-17s;transform:scale(.7)}
+.feathers .f3{left:52%;top:-12%;animation-duration:35s;animation-delay:-25s;transform:scale(.45)}
+@keyframes fall{
+  0%{transform:translate3d(0,-10vh,0) rotate(-8deg);opacity:0}
+  12%{opacity:.7}85%{opacity:.35}
+  100%{transform:translate3d(14vw,112vh,0) rotate(46deg);opacity:0}
+}
+
+/* ---------- transition FX ---------- */
+.fx-flash{position:fixed;inset:0;z-index:70;pointer-events:none;opacity:0;background:#fff}
+.fx-flash.run{animation:flash .42s ease-out}
+@keyframes flash{
+  0%{opacity:0;background:#e22335}
+  18%{opacity:.5;background:#e22335}
+  38%{opacity:0;background:#000}
+  55%{opacity:.32;background:#f7f4ee}
+  100%{opacity:0;background:#fff}
+}
+.fx-scratch{position:fixed;left:0;right:0;top:-20%;height:2px;z-index:71;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),rgba(226,35,53,.9),transparent);
+  box-shadow:0 0 calc(16*var(--u)) rgba(226,35,53,.6)}
+.fx-scratch.run{animation:scratch .62s cubic-bezier(.3,.1,.2,1)}
+@keyframes scratch{0%{opacity:0;top:8%}12%{opacity:.85}100%{opacity:0;top:96%}}
+.fx-bleed{position:fixed;inset:0;z-index:57;pointer-events:none;opacity:0;transition:opacity .8s ease;
+  background:radial-gradient(ellipse at 50% 50%,transparent 40%,rgba(160,8,22,.42) 88%,rgba(90,2,10,.7) 100%)}
+.fx-bleed.on{opacity:1}
+
+/* ---------- deck & slide ---------- */
+.deck{position:fixed;inset:0;z-index:2}
+.slide{
+  position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:scale(1.055) translateY(calc(16*var(--u)));
+  filter:blur(calc(15*var(--u))) brightness(.55);
+  transition:opacity .82s ease,transform 1.15s cubic-bezier(.19,1,.22,1),filter .82s ease,visibility 0s linear .9s;
+}
+.slide.is-active{opacity:1;visibility:visible;pointer-events:auto;transform:none;filter:none;z-index:2;transition-delay:0s}
+.slide.is-leaving{opacity:0;visibility:visible;z-index:1;
+  transform:scale(.955) translateY(calc(-30*var(--u)));
+  filter:blur(calc(22*var(--u))) brightness(2.4);
+  transition:opacity .52s ease,transform .92s ease,filter .52s ease}
+.stage{position:relative;width:min(100vw,177.78vh);height:min(100vh,56.25vw);overflow:hidden;
+  background:var(--ink);box-shadow:0 0 calc(90*var(--u)) rgba(0,0,0,.9)}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 60% at 50% 42%,rgba(255,255,255,.025),transparent 70%)}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.018) 0%,transparent 28%,transparent 72%,rgba(193,18,31,.035) 100%)}
+
+/* ---------- shared slide furniture ---------- */
+.topbar{position:absolute;top:calc(40*var(--u));left:calc(74*var(--u));right:calc(74*var(--u));
+  display:flex;justify-content:space-between;align-items:center;font-family:var(--lat);
+  font-size:calc(12*var(--u));letter-spacing:.32em;color:var(--grey);text-transform:uppercase;z-index:6}
+.topbar .mark{display:flex;align-items:center;gap:calc(12*var(--u))}
+.topbar .mark i{display:block;width:calc(26*var(--u));height:1px;background:var(--blood)}
+.topbar .r{color:var(--grey2)}
+.footbar{position:absolute;bottom:calc(30*var(--u));left:calc(74*var(--u));right:calc(74*var(--u));
+  display:flex;justify-content:space-between;align-items:center;z-index:6;
+  font-family:var(--lat);font-size:calc(11*var(--u));letter-spacing:.3em;color:var(--grey2);text-transform:uppercase}
+.footbar .rule{position:absolute;left:0;right:0;top:calc(-16*var(--u));height:1px;background:linear-gradient(90deg,rgba(242,237,228,.22),rgba(242,237,228,.05) 70%,transparent)}
+.footbar .pg{color:var(--blood2);letter-spacing:.2em}
+.section-no{font-family:var(--lat);font-size:calc(13*var(--u));letter-spacing:.4em;color:var(--blood2)}
+.eyebrow{font-family:var(--lat);font-size:calc(12*var(--u));letter-spacing:.42em;color:var(--grey);text-transform:uppercase}
+h1,h2,h3{font-weight:400}
+.title{font-size:calc(62*var(--u));line-height:1.12;letter-spacing:.06em;color:var(--white)}
+.title .red{color:var(--blood2)}
+.subtitle{font-size:calc(17*var(--u));letter-spacing:.28em;color:var(--grey)}
+.hairline{height:1px;background:var(--blood);width:calc(76*var(--u))}
+.body-txt{font-size:calc(16*var(--u));line-height:2;letter-spacing:.06em;color:#c9c2b8}
+.quote{font-size:calc(24*var(--u));line-height:1.7;letter-spacing:.1em;color:var(--blood2)}
+.red-line{background:var(--blood)}
+.vert-rule{width:1px;background:linear-gradient(to bottom,transparent,rgba(193,18,31,.75),transparent)}
+
+/* staggered reveals */
+.reveal{opacity:0;transform:translateY(calc(26*var(--u)));filter:blur(calc(7*var(--u)));
+  transition:opacity .85s ease,transform 1.05s cubic-bezier(.19,1,.22,1),filter .75s ease;
+  transition-delay:calc(var(--d,0)*1ms)}
+.slide.is-active .reveal{opacity:1;transform:none;filter:none}
+
+/* glitch title */
+.glitch{position:relative;display:inline-block}
+.glitch::before,.glitch::after{content:attr(data-t);position:absolute;left:0;top:0;width:100%;overflow:hidden;opacity:0;pointer-events:none}
+.glitch::before{color:var(--blood2);clip-path:inset(12% 0 62% 0)}
+.glitch::after{color:#7d7d7d;clip-path:inset(64% 0 12% 0)}
+.slide.is-active .glitch::before{animation:gl1 6.5s steps(1) infinite}
+.slide.is-active .glitch::after{animation:gl2 6.5s steps(1) infinite}
+@keyframes gl1{0%,92%,100%{opacity:0;transform:none}93%{opacity:.85;transform:translateX(calc(-6*var(--u)))}95%{opacity:.6;transform:translateX(calc(5*var(--u)))}97%{opacity:0}}
+@keyframes gl2{0%,93%,100%{opacity:0;transform:none}94%{opacity:.7;transform:translateX(calc(7*var(--u)))}96%{opacity:.5;transform:translateX(calc(-4*var(--u)))}98%{opacity:0}}
+
+/* ---------- P1 cover ---------- */
+.p-cover .moon{position:absolute;width:calc(660*var(--u));height:calc(660*var(--u));border-radius:50%;
+  right:calc(-40*var(--u));top:calc(28*var(--u));
+  background:radial-gradient(circle at 38% 34%,#f03340 0%,#c1121f 30%,#8b0817 62%,#3a0208 88%,#160103 100%);
+  box-shadow:0 0 calc(150*var(--u)) rgba(193,18,31,.30),inset calc(-30*var(--u)) calc(-20*var(--u)) calc(90*var(--u)) rgba(0,0,0,.65);
+  animation:breathe 10s ease-in-out infinite}
+@keyframes breathe{0%,100%{filter:brightness(.92) saturate(1)}50%{filter:brightness(1.12) saturate(1.15)}}
+.p-cover .moon::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:repeating-linear-gradient(100deg,transparent 0 calc(70*var(--u)),rgba(10,8,8,.13) calc(70*var(--u)) calc(88*var(--u)))}
+.p-cover .magpie{position:absolute;width:calc(720*var(--u));height:calc(470*var(--u));
+  right:calc(-30*var(--u));bottom:calc(46*var(--u));fill:var(--ink);
+  filter:drop-shadow(0 calc(10*var(--u)) calc(24*var(--u)) rgba(0,0,0,.7));z-index:3}
+.p-cover .cover-copy{position:absolute;left:calc(96*var(--u));top:calc(190*var(--u));z-index:5;width:calc(660*var(--u))}
+.p-cover .kicker{font-family:var(--lat);font-size:calc(14*var(--u));letter-spacing:.55em;color:var(--paper);text-transform:uppercase}
+.p-cover h1{font-size:calc(112*var(--u));letter-spacing:.14em;line-height:1.05;margin:calc(26*var(--u)) 0 calc(20*var(--u));color:var(--white);
+  text-shadow:0 calc(6*var(--u)) calc(30*var(--u)) rgba(0,0,0,.85)}
+.p-cover .en{font-family:var(--lat);font-size:calc(19*var(--u));letter-spacing:.42em;color:var(--paper);text-transform:uppercase}
+.p-cover .tag{font-size:calc(20*var(--u));letter-spacing:.5em;color:var(--grey);margin-top:calc(30*var(--u))}
+.p-cover .stripe{position:absolute;left:0;top:0;bottom:0;width:calc(9*var(--u));background:var(--blood)}
+.p-cover .case{position:absolute;left:calc(96*var(--u));bottom:calc(96*var(--u));z-index:5;
+  font-family:var(--lat);font-size:calc(12*var(--u));letter-spacing:.42em;color:var(--grey)}
+.p-cover .enter{position:absolute;right:calc(74*var(--u));bottom:calc(96*var(--u));z-index:6;
+  font-size:calc(14*var(--u));letter-spacing:.35em;color:var(--paper);display:flex;align-items:center;gap:calc(14*var(--u))}
+.p-cover .enter b{font-weight:400;color:var(--blood2);animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+
+/* ---------- P2 contents ---------- */
+.p-contents .ghost-feather{position:absolute;right:calc(40*var(--u));top:calc(-60*var(--u));
+  width:calc(340*var(--u));height:calc(760*var(--u));fill:none;stroke:rgba(242,237,228,.075);stroke-width:1.2;transform:rotate(18deg)}
+.p-contents .left{position:absolute;left:calc(96*var(--u));top:calc(178*var(--u));width:calc(420*var(--u));z-index:4}
+.p-contents .outline{font-family:var(--lat);font-size:calc(88*var(--u));letter-spacing:.02em;line-height:.95;
+  color:transparent;-webkit-text-stroke:1.2px rgba(242,237,228,.62)}
+.p-contents .left .cn{font-size:calc(24*var(--u));letter-spacing:.55em;color:var(--blood2);margin-top:calc(24*var(--u))}
+.p-contents .left .note{font-size:calc(14*var(--u));line-height:2.1;letter-spacing:.1em;color:var(--grey2);margin-top:calc(46*var(--u))}
+.toc{position:absolute;left:calc(560*var(--u));right:calc(96*var(--u));top:calc(150*var(--u));z-index:5}
+.toc-item{position:relative;display:grid;grid-template-columns:calc(66*var(--u)) 1fr auto;align-items:baseline;
+  padding:calc(17*var(--u)) calc(14*var(--u));border-bottom:1px solid rgba(242,237,228,.13);cursor:pointer;
+  transition:background .45s ease,padding-left .45s ease}
+.toc-item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(3*var(--u));background:var(--blood);
+  transform:scaleY(0);transform-origin:top;transition:transform .4s cubic-bezier(.19,1,.22,1)}
+.toc-item:hover{background:rgba(193,18,31,.09);padding-left:calc(24*var(--u))}
+.toc-item:hover::before{transform:scaleY(1)}
+.toc-item .n{font-family:var(--lat);font-size:calc(15*var(--u));letter-spacing:.2em;color:var(--blood2)}
+.toc-item .t{font-size:calc(25*var(--u));letter-spacing:.18em;color:var(--white)}
+.toc-item .t em{display:block;font-family:var(--lat);font-style:normal;font-size:calc(11*var(--u));letter-spacing:.3em;color:var(--grey2);margin-top:calc(5*var(--u))}
+.toc-item .p{font-family:var(--lat);font-size:calc(13*var(--u));letter-spacing:.2em;color:var(--grey)}
+
+/* ---------- P3 dossier ---------- */
+.p-dossier .spine{position:absolute;left:50%;top:calc(150*var(--u));bottom:calc(120*var(--u));width:calc(2*var(--u));
+  margin-left:calc(-1*var(--u));background:linear-gradient(to bottom,transparent,var(--blood) 12%,var(--blood) 88%,transparent);z-index:3}
+.p-dossier .spine::before,.p-dossier .spine::after{content:"";position:absolute;left:calc(-9*var(--u));width:calc(20*var(--u));height:1px;background:rgba(242,237,228,.35)}
+.p-dossier .spine::before{top:22%}.p-dossier .spine::after{top:78%}
+.p-dossier .col{position:absolute;top:calc(212*var(--u));width:calc(430*var(--u));z-index:4}
+.p-dossier .col.a{left:calc(96*var(--u))}.p-dossier .col.b{right:calc(96*var(--u))}
+.p-dossier .col .lbl{font-family:var(--lat);font-size:calc(13*var(--u));letter-spacing:.4em;color:var(--blood2);text-transform:uppercase}
+.p-dossier .col h3{font-size:calc(36*var(--u));letter-spacing:.12em;margin:calc(16*var(--u)) 0 calc(24*var(--u))}
+.p-dossier .col p{font-size:calc(15*var(--u));line-height:2.15;letter-spacing:.06em;color:#bdb6ac}
+.p-dossier .col p+p{margin-top:calc(14*var(--u))}
+.p-dossier .head{position:absolute;left:calc(96*var(--u));top:calc(126*var(--u));z-index:4}
+.p-dossier .pull{position:absolute;left:calc(96*var(--u));right:calc(96*var(--u));bottom:calc(112*var(--u));z-index:4;
+  display:flex;align-items:center;gap:calc(24*var(--u))}
+.p-dossier .pull .q{font-size:calc(30*var(--u));letter-spacing:.18em;color:var(--blood2)}
+.p-dossier .pull .line{flex:1;height:1px;background:rgba(193,18,31,.45)}
+
+/* ---------- P4 evidence ---------- */
+.p-evidence .cards{position:absolute;left:calc(96*var(--u));right:calc(96*var(--u));top:calc(220*var(--u));
+  display:grid;grid-template-columns:repeat(4,1fr);gap:calc(20*var(--u));z-index:4}
+.ev{position:relative;height:calc(330*var(--u));border:1px solid rgba(242,237,228,.14);background:rgba(255,255,255,.018);
+  padding:calc(24*var(--u));display:flex;flex-direction:column;transition:border-color .5s ease,background .5s ease,transform .6s cubic-bezier(.19,1,.22,1)}
+.ev:hover{border-color:rgba(193,18,31,.75);background:rgba(193,18,31,.055);transform:translateY(calc(-8*var(--u)))}
+.ev .no{font-family:var(--lat);font-size:calc(12*var(--u));letter-spacing:.3em;color:var(--blood2)}
+.ev .ico{width:calc(120*var(--u));height:calc(120*var(--u));margin:calc(18*var(--u)) auto calc(14*var(--u));
+  fill:none;stroke:var(--paper);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ev .ico .fill{fill:var(--paper);stroke:none}
+.ev .ico .blood{stroke:var(--blood2)}
+.ev h4{font-size:calc(21*var(--u));letter-spacing:.14em;margin-bottom:calc(12*var(--u))}
+.ev p{font-size:calc(13*var(--u));line-height:1.9;letter-spacing:.04em;color:var(--grey)}
+.ev::after{content:"";position:absolute;left:0;top:0;width:calc(3*var(--u));height:0;background:var(--blood);transition:height .5s ease}
+.ev:hover::after{height:100%}
+.p-evidence .note{position:absolute;left:calc(96*var(--u));bottom:calc(112*var(--u));z-index:4;
+  font-size:calc(18*var(--u));letter-spacing:.12em;color:var(--blood2)}
+
+/* ---------- P5 rhyme ---------- */
+.p-rhyme .seven{position:absolute;right:calc(-10*var(--u));top:calc(-70*var(--u));z-index:1;
+  font-family:var(--lat);font-size:calc(620*var(--u));line-height:1;color:transparent;
+  -webkit-text-stroke:1.4px rgba(193,18,31,.24)}
+.p-rhyme .rhyme{position:absolute;left:calc(150*var(--u));top:calc(180*var(--u));width:calc(660*var(--u));z-index:4}
+.p-rhyme .rhyme .line{display:flex;align-items:baseline;gap:calc(28*var(--u));
+  padding:calc(9*var(--u)) 0;border-bottom:1px solid rgba(242,237,228,.08)}
+.p-rhyme .rhyme .i{font-family:var(--lat);font-size:calc(13*var(--u));letter-spacing:.2em;color:var(--blood2);width:calc(24*var(--u))}
+.p-rhyme .rhyme .tx{font-size:calc(25*var(--u));letter-spacing:.2em;color:var(--white)}
+.p-rhyme .rhyme .line.seventh .tx{position:relative;color:var(--grey)}
+.p-rhyme .rhyme .line.seventh .tx span{position:relative;z-index:2;color:var(--blood2);letter-spacing:.1em}
+.p-rhyme .rhyme .line.seventh .tx::before{content:"";position:absolute;left:0;top:46%;width:calc(190*var(--u));height:calc(3*var(--u));
+  background:var(--blood);transform:rotate(-2deg);box-shadow:0 0 calc(16*var(--u)) rgba(193,18,31,.7)}
+.p-rhyme .sidenote{position:absolute;right:calc(96*var(--u));bottom:calc(118*var(--u));width:calc(260*var(--u));z-index:4;
+  font-size:calc(14*var(--u));line-height:2.1;letter-spacing:.08em;color:var(--grey);text-align:right}
+.p-rhyme .sidenote b{display:block;font-weight:400;color:var(--blood2);font-size:calc(15*var(--u));margin-bottom:calc(10*var(--u))}
+
+/* ---------- P6 suspects ---------- */
+.p-suspects .people{position:absolute;left:calc(96*var(--u));right:calc(96*var(--u));top:calc(214*var(--u));
+  display:grid;grid-template-columns:repeat(4,1fr);gap:calc(22*var(--u));z-index:4}
+.person{text-align:center;position:relative;padding-bottom:calc(10*var(--u))}
+.person .sil{width:100%;height:calc(230*var(--u));fill:var(--ink2);stroke:rgba(242,237,228,.28);stroke-width:1.2;
+  transition:fill .5s ease,transform .6s cubic-bezier(.19,1,.22,1)}
+.person:hover .sil{fill:#1b0d10;transform:translateY(calc(-6*var(--u)))}
+.person .sil .hi{fill:var(--blood);opacity:.85}
+.person h4{font-size:calc(23*var(--u));letter-spacing:.18em;margin-top:calc(6*var(--u))}
+.person .role{font-family:var(--lat);font-size:calc(11*var(--u));letter-spacing:.34em;color:var(--blood2);text-transform:uppercase;margin-top:calc(7*var(--u))}
+.person .say{font-size:calc(13*var(--u));line-height:1.9;color:var(--grey);margin-top:calc(16*var(--u));letter-spacing:.04em}
+.person.flagged::after{content:"";position:absolute;inset:calc(-10*var(--u)) calc(-6*var(--u)) calc(6*var(--u));
+  border:1px solid rgba(193,18,31,.55);pointer-events:none}
+.person.flagged::before{content:"?";position:absolute;right:calc(6*var(--u));top:calc(-18*var(--u));z-index:3;
+  font-family:var(--lat);font-size:calc(22*var(--u));color:var(--blood2)}
+.p-suspects .note{position:absolute;left:calc(96*var(--u));bottom:calc(112*var(--u));z-index:4;
+  font-size:calc(18*var(--u));letter-spacing:.14em;color:var(--paper);opacity:.82}
+
+/* ---------- P7 deduction ---------- */
+.p-deduction .board{position:absolute;left:0;top:0;width:calc(1280*var(--u));height:calc(720*var(--u));z-index:3}
+.p-deduction .board svg{width:100%;height:100%;overflow:visible}
+.p-deduction .node{position:absolute;z-index:4;padding:calc(10*var(--u)) calc(14*var(--u));border:1px solid rgba(242,237,228,.3);
+  background:var(--ink);font-size:calc(14*var(--u));letter-spacing:.1em;color:var(--paper);white-space:nowrap}
+.p-deduction .node.n1{left:calc(96*var(--u));top:calc(270*var(--u))}
+.p-deduction .node.n2{left:calc(330*var(--u));top:calc(255*var(--u))}
+.p-deduction .node.n3{left:calc(96*var(--u));top:calc(440*var(--u))}
+.p-deduction .node.n4{left:calc(330*var(--u));top:calc(470*var(--u))}
+.p-deduction .node.n5{left:calc(600*var(--u));top:calc(360*var(--u));border-color:var(--blood);color:var(--blood2)}
+.p-deduction .conclusion{position:absolute;right:calc(90*var(--u));top:calc(240*var(--u));width:calc(340*var(--u));z-index:4;
+  border-left:calc(3*var(--u)) solid var(--blood);padding-left:calc(26*var(--u))}
+.p-deduction .conclusion .k{font-family:var(--lat);font-size:calc(12*var(--u));letter-spacing:.36em;color:var(--blood2);text-transform:uppercase}
+.p-deduction .conclusion h3{font-size:calc(30*var(--u));line-height:1.65;letter-spacing:.1em;margin:calc(18*var(--u)) 0 calc(22*var(--u))}
+.p-deduction .conclusion p{font-size:calc(14*var(--u));line-height:2;color:var(--grey)}
+.p-deduction .steps{position:absolute;left:calc(96*var(--u));right:calc(96*var(--u));bottom:calc(104*var(--u));z-index:4;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:calc(30*var(--u))}
+.p-deduction .steps div{font-size:calc(13*var(--u));line-height:1.9;color:var(--grey);letter-spacing:.05em}
+.p-deduction .steps span{color:var(--blood2);font-family:var(--lat);margin-right:calc(10*var(--u))}
+
+/* ---------- P8 last chapter ---------- */
+.p-last .paper{position:absolute;left:calc(330*var(--u));top:calc(112*var(--u));width:calc(620*var(--u));height:calc(500*var(--u));
+  background:linear-gradient(135deg,#f4efe5,#e6ddcc);transform:rotate(-1.2deg);z-index:3;
+  box-shadow:0 calc(24*var(--u)) calc(60*var(--u)) rgba(0,0,0,.8),inset 0 0 calc(60*var(--u)) rgba(120,90,60,.16)}
+.p-last .paper::before{content:"";position:absolute;left:calc(26*var(--u));top:0;bottom:0;width:1px;background:rgba(150,20,30,.22)}
+.p-last .paper::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 82% 88%,rgba(120,10,20,.13),transparent 55%)}
+.p-last .holes{position:absolute;left:calc(12*var(--u));top:calc(90*var(--u));z-index:4}
+.p-last .holes i{display:block;width:calc(12*var(--u));height:calc(12*var(--u));border-radius:50%;background:var(--ink);margin-bottom:calc(76*var(--u))}
+.p-last .sheet{position:absolute;left:calc(390*var(--u));top:calc(166*var(--u));width:calc(500*var(--u));z-index:5;color:#1a1412}
+.p-last .sheet .meta{font-family:var(--lat);font-size:calc(11*var(--u));letter-spacing:.3em;color:#8a6a5a;text-transform:uppercase}
+.p-last .sheet h2{font-size:calc(43*var(--u));line-height:1.55;letter-spacing:.1em;margin:calc(32*var(--u)) 0 calc(30*var(--u));
+  color:#8e0a16;font-weight:400}
+.p-last .sheet .rule{width:calc(80*var(--u));height:calc(3*var(--u));background:#8e0a16;margin-bottom:calc(26*var(--u))}
+.p-last .sheet p{font-size:calc(14*var(--u));line-height:2.05;letter-spacing:.04em;color:#4a3c34}
+.p-last .sheet p+p{margin-top:calc(10*var(--u))}
+.p-last .fourth{position:absolute;left:calc(96*var(--u));bottom:calc(104*var(--u));z-index:5;
+  font-size:calc(22*var(--u));letter-spacing:.2em;color:var(--blood2)}
+.p-last .stain{position:absolute;right:calc(310*var(--u));bottom:calc(96*var(--u));width:calc(180*var(--u));height:calc(180*var(--u));
+  border-radius:50%;background:radial-gradient(circle,rgba(142,10,22,.22),transparent 70%);z-index:4;filter:blur(calc(10*var(--u)))}
+
+/* ---------- P9 end ---------- */
+.p-end .moon2{position:absolute;width:calc(520*var(--u));height:calc(520*var(--u));border-radius:50%;
+  left:50%;top:calc(60*var(--u));margin-left:calc(-260*var(--u));
+  background:radial-gradient(circle at 42% 36%,#d82030,#9a0a18 45%,#4a0309 80%,#180103 100%);
+  opacity:.55;filter:blur(calc(2*var(--u)));animation:breathe 11s ease-in-out infinite}
+.p-end .fly{position:absolute;width:calc(430*var(--u));height:calc(280*var(--u));left:50%;top:calc(150*var(--u));
+  margin-left:calc(-215*var(--u));fill:var(--ink);z-index:3;filter:drop-shadow(0 calc(8*var(--u)) calc(20*var(--u)) rgba(0,0,0,.8))}
+.p-end .center{position:absolute;left:0;right:0;top:calc(400*var(--u));z-index:5;text-align:center}
+.p-end .center h2{font-size:calc(66*var(--u));letter-spacing:.28em;color:var(--white)}
+.p-end .center .en{font-family:var(--lat);font-size:calc(17*var(--u));letter-spacing:.5em;color:var(--blood2);margin-top:calc(18*var(--u));text-transform:uppercase}
+.p-end .center .en s{text-decoration-color:var(--blood2);text-decoration-thickness:calc(2*var(--u))}
+.p-end .center .close{font-size:calc(18*var(--u));letter-spacing:.42em;color:var(--grey);margin-top:calc(36*var(--u))}
+.p-end .credit{position:absolute;left:0;right:0;bottom:calc(112*var(--u));z-index:5;text-align:center;
+  font-size:calc(13*var(--u));letter-spacing:.35em;color:var(--grey2)}
+.p-end .replay{position:absolute;left:50%;bottom:calc(66*var(--u));transform:translateX(-50%);z-index:6;
+  font-size:calc(13*var(--u));letter-spacing:.35em;color:var(--paper);border:1px solid rgba(242,237,228,.28);
+  padding:calc(10*var(--u)) calc(26*var(--u));transition:background .4s,border-color .4s}
+.p-end .replay:hover{background:rgba(193,18,31,.18);border-color:var(--blood)}
+
+/* ---------- HUD / UI ---------- */
+.ui{position:fixed;z-index:80;font-family:var(--sans)}
+.brand{position:fixed;top:calc(22*var(--u));left:calc(30*var(--u));display:flex;align-items:center;gap:calc(12*var(--u));
+  font-size:calc(13*var(--u));letter-spacing:.3em;color:rgba(242,237,228,.55)}
+.brand i{width:calc(18*var(--u));height:1px;background:var(--blood);display:block}
+.brand span{font-family:var(--lat);font-size:calc(10*var(--u));letter-spacing:.3em;color:var(--blood2)}
+.tools{position:fixed;top:calc(18*var(--u));right:calc(30*var(--u));display:flex;gap:calc(10*var(--u))}
+.tool{font-size:calc(12*var(--u));letter-spacing:.2em;color:rgba(242,237,228,.62);border:1px solid rgba(242,237,228,.18);
+  padding:calc(8*var(--u)) calc(15*var(--u));transition:.35s;background:rgba(10,8,8,.35);backdrop-filter:blur(4px)}
+.tool:hover{color:var(--white);border-color:var(--blood);background:rgba(193,18,31,.15)}
+.hud{position:fixed;left:0;right:0;bottom:calc(20*var(--u));display:flex;justify-content:center;align-items:center;gap:calc(22*var(--u))}
+.navbtn{width:calc(38*var(--u));height:calc(38*var(--u));border:1px solid rgba(242,237,228,.22);border-radius:50%;
+  display:grid;place-items:center;font-size:calc(15*var(--u));color:rgba(242,237,228,.65);transition:.35s}
+.navbtn:hover{border-color:var(--blood2);color:var(--white);background:rgba(193,18,31,.2)}
+.navbtn:disabled{opacity:.22;cursor:default}
+.progress{width:calc(360*var(--u));height:calc(2*var(--u));background:rgba(242,237,228,.14);position:relative;cursor:pointer}
+.progress .bar{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--blood2);transition:width .8s cubic-bezier(.19,1,.22,1);
+  box-shadow:0 0 calc(10*var(--u)) rgba(226,35,53,.8)}
+.progress .dots{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center}
+.progress .dots i{width:calc(5*var(--u));height:calc(5*var(--u));border-radius:50%;background:rgba(242,237,228,.32);transition:.4s}
+.progress .dots i.on{background:var(--blood2);box-shadow:0 0 calc(8*var(--u)) var(--blood2)}
+.pager{font-family:var(--lat);font-size:calc(13*var(--u));letter-spacing:.2em;color:rgba(242,237,228,.62);min-width:calc(72*var(--u))}
+.pager b{color:var(--blood2);font-weight:400}
+.hint{position:fixed;left:calc(30*var(--u));bottom:calc(22*var(--u));font-family:var(--lat);
+  font-size:calc(10*var(--u));letter-spacing:.22em;color:rgba(242,237,228,.3)}
+.chapter{position:fixed;right:calc(30*var(--u));bottom:calc(22*var(--u));font-size:calc(11*var(--u));
+  letter-spacing:.3em;color:rgba(242,237,228,.35)}
+.export-menu{position:fixed;top:calc(60*var(--u));right:calc(30*var(--u));width:calc(248*var(--u));
+  background:rgba(12,10,10,.96);border:1px solid rgba(193,18,31,.5);padding:calc(10*var(--u));
+  box-shadow:0 calc(20*var(--u)) calc(50*var(--u)) rgba(0,0,0,.8);backdrop-filter:blur(10px);
+  opacity:0;visibility:hidden;transform:translateY(calc(-8*var(--u)));transition:.3s}
+.export-menu.open{opacity:1;visibility:visible;transform:none}
+.export-menu h5{font-size:calc(11*var(--u));letter-spacing:.35em;color:var(--blood2);padding:calc(8*var(--u)) calc(10*var(--u));font-weight:400}
+.export-menu button{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;
+  font-size:calc(13*var(--u));letter-spacing:.12em;color:var(--paper);padding:calc(11*var(--u)) calc(10*var(--u));transition:.25s}
+.export-menu button:hover{background:rgba(193,18,31,.16);color:var(--white)}
+.export-menu button small{font-family:var(--lat);font-size:calc(10*var(--u));color:var(--grey2);letter-spacing:.1em}
+.export-menu .sep{height:1px;background:rgba(242,237,228,.1);margin:calc(6*var(--u)) 0}
+.toast{position:fixed;left:50%;top:calc(84*var(--u));transform:translate(-50%,calc(-12*var(--u)));z-index:90;
+  background:rgba(12,10,10,.95);border:1px solid var(--blood);padding:calc(12*var(--u)) calc(24*var(--u));
+  font-size:calc(13*var(--u));letter-spacing:.14em;color:var(--paper);opacity:0;visibility:hidden;transition:.35s}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.edge{position:fixed;top:0;bottom:0;width:calc(66*var(--u));z-index:10;cursor:pointer}
+.edge.l{left:0}.edge.r{right:0}
+
+/* ---------- print / PDF ---------- */
+@page{size:13.333in 7.5in;margin:0}
+@media print{
+  :root{--u:1px !important}
+  html,body{width:1280px !important;height:auto !important;overflow:visible !important;background:#0a0808 !important;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ui,.grain,.vignette,.scanlines,.feathers,.fx-flash,.fx-scratch,.fx-bleed,.edge,.toast{display:none !important}
+  .deck{position:static !important}
+  .slide{position:relative !important;inset:auto !important;display:block !important;
+    opacity:1 !important;visibility:visible !important;pointer-events:auto !important;
+    transform:none !important;filter:none !important;transition:none !important;
+    width:1280px !important;height:720px !important;page-break-after:always;break-after:page;
+    overflow:hidden !important}
+  .slide:last-child{page-break-after:auto;break-after:auto}
+  .stage{width:1280px !important;height:720px !important;box-shadow:none !important}
+  .reveal{opacity:1 !important;transform:none !important;filter:none !important;transition:none !important}
+  .glitch::before,.glitch::after{display:none !important}
+  *{animation:none !important}
+}
+@media (prefers-reduced-motion:reduce){
+  .slide,.reveal,.grain,.feathers svg,.p-cover .moon,.p-end .moon2{animation:none !important;transition-duration:.15s !important}
+}
+@media (max-width:640px){
+  .brand,.hint,.chapter{display:none}
+  .tools{top:calc(14*var(--u));right:calc(14*var(--u))}
+  .hud{bottom:calc(12*var(--u))}
+  .progress{width:calc(180*var(--u))}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ SVG silhouette library ============ -->
+<svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="magpie" viewBox="0 0 720 470">
+    <!-- branch -->
+    <path d="M-10 388 C 110 372, 210 396, 330 374 C 450 352, 560 366, 730 336" fill="none" stroke="#0a0808" stroke-width="13" stroke-linecap="round"/>
+    <path d="M330 374 C 356 350, 372 322, 372 288 M470 358 C 494 342, 506 320, 512 296 M180 390 C 196 366, 198 344, 192 320" fill="none" stroke="#0a0808" stroke-width="7" stroke-linecap="round"/>
+    <path d="M372 288 C 360 276, 350 268, 336 264 M512 296 C 524 284, 536 278, 550 276" fill="none" stroke="#0a0808" stroke-width="4" stroke-linecap="round"/>
+    <!-- tail -->
+    <path d="M300 246 C 366 250, 444 282, 530 344 C 556 362, 570 382, 562 392 C 552 402, 526 390, 496 370 C 428 324, 358 292, 300 274 Z"/>
+    <!-- body -->
+    <path d="M196 158 C 176 150, 162 130, 168 112 C 174 94, 196 88, 212 98 C 222 105, 226 116, 224 128 C 248 120, 278 128, 296 148 C 318 172, 326 202, 316 226 C 306 250, 282 264, 252 264 C 224 264, 202 252, 192 232 C 182 212, 180 184, 190 168 Z"/>
+    <!-- white belly -->
+    <path d="M212 176 C 236 164, 268 172, 286 194 C 302 214, 298 238, 276 252 C 254 266, 226 258, 214 240 C 202 222, 200 190, 212 176 Z" fill="#f2ede4"/>
+    <!-- wing -->
+    <path d="M242 146 C 276 142, 310 162, 318 190 C 324 212, 312 230, 292 232 C 270 234, 252 218, 244 196 C 238 180, 238 160, 242 146 Z"/>
+    <path d="M252 166 C 276 164, 298 178, 306 196 M250 186 C 272 186, 290 198, 298 212" fill="none" stroke="#f2ede4" stroke-width="2.4" opacity=".55"/>
+    <!-- beak -->
+    <path d="M168 112 L 138 120 L 168 130 Z"/>
+    <!-- eye -->
+    <circle cx="188" cy="112" r="3.6" fill="#c1121f"/>
+    <!-- legs -->
+    <path d="M238 260 L 236 300 M236 300 L 220 312 M236 300 L 252 310 M272 256 L 274 296 M274 296 L 260 308 M274 296 L 290 306" fill="none" stroke="#0a0808" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="feather" viewBox="0 0 100 300">
+    <path d="M52 292 C 46 218, 40 128, 58 14" fill="none" stroke-width="2"/>
+    <path d="M58 14 C 88 56, 96 132, 66 220 C 58 244, 54 268, 52 292 C 40 252, 16 194, 18 124 C 20 72, 38 34, 58 14 Z" fill="none" stroke-width="1.4"/>
+    <path d="M56 54 L 24 86 M59 84 L 22 118 M61 114 L 21 150 M62 144 L 24 180 M62 174 L 32 208 M60 204 L 40 236 M56 52 L 86 88 M60 84 L 91 120 M62 116 L 90 154 M62 148 L 84 186 M61 178 L 74 212" fill="none" stroke-width="1" opacity=".8"/>
+  </symbol>
+
+  <symbol id="fly" viewBox="0 0 430 280">
+    <path d="M206 132 C 190 124, 176 108, 182 94 C 188 80, 208 78, 220 88 C 228 95, 230 104, 228 114 C 250 108, 276 116, 292 136 C 310 158, 316 184, 306 204 C 296 224, 272 234, 246 230 C 220 226, 202 210, 196 188 C 190 166, 194 144, 206 132 Z"/>
+    <path d="M228 114 C 200 78, 156 54, 96 44 C 130 70, 156 96, 172 124 C 190 152, 214 160, 236 148 Z"/>
+    <path d="M262 140 C 296 96, 342 70, 404 60 C 372 92, 344 122, 322 152 C 300 180, 274 178, 256 160 Z"/>
+    <path d="M292 186 C 330 196, 372 218, 414 250 C 388 254, 350 244, 316 228 C 296 218, 286 204, 288 190 Z" fill="#f2ede4" opacity=".85"/>
+    <path d="M182 98 L 156 104 L 182 112 Z"/>
+    <circle cx="200" cy="96" r="3" fill="#c1121f"/>
+  </symbol>
+
+  <symbol id="ico-clock" viewBox="0 0 120 120">
+    <circle cx="60" cy="56" r="38"/><circle cx="60" cy="56" r="31" opacity=".35"/>
+    <path d="M60 56 L 60 30 M60 56 L 78 62" stroke="#e22335" stroke-width="3"/>
+    <path d="M60 18 L 60 12 M60 94 L 60 100 M22 56 L 16 56 M98 56 L 104 56"/>
+    <path d="M38 94 L 34 108 L 86 108 L 82 94 M44 108 L 76 108"/>
+    <circle cx="60" cy="56" r="3" fill="#f2ede4" stroke="none"/>
+  </symbol>
+
+  <symbol id="ico-brooch" viewBox="0 0 120 120">
+    <path d="M18 62 C 30 40, 54 32, 74 40 C 88 46, 96 58, 100 70 C 88 66, 74 70, 64 80 C 52 92, 34 90, 18 62 Z"/>
+    <path d="M74 40 C 86 26, 100 24, 112 30 C 102 36, 96 46, 96 58" stroke="#e22335"/>
+    <circle cx="36" cy="60" r="4.5" fill="#f2ede4" stroke="none"/><circle cx="50" cy="52" r="4.5" fill="#f2ede4" stroke="none"/>
+    <circle cx="64" cy="50" r="4.5" fill="#f2ede4" stroke="none"/><circle cx="76" cy="56" r="4.5" fill="#f2ede4" stroke="none"/>
+    <circle cx="52" cy="70" r="4.5" fill="#f2ede4" stroke="none"/><circle cx="66" cy="74" r="4.5" fill="#f2ede4" stroke="none"/>
+    <circle cx="84" cy="68" r="4.5"/>
+  </symbol>
+
+  <symbol id="ico-page" viewBox="0 0 120 120">
+    <path d="M30 14 L 86 14 L 86 100 C 74 94, 66 104, 54 98 C 42 92, 36 104, 30 98 Z"/>
+    <path d="M40 32 L 76 32 M40 44 L 76 44 M40 56 L 68 56 M40 68 L 74 68 M40 80 L 58 80" stroke-width="1.6" opacity=".55"/>
+    <path d="M30 14 L 86 14" stroke="#e22335" stroke-width="3"/>
+  </symbol>
+
+  <symbol id="ico-key" viewBox="0 0 120 120">
+    <circle cx="38" cy="42" r="20"/><circle cx="38" cy="42" r="10" opacity=".4"/>
+    <path d="M52 56 L 96 100 M96 100 L 88 92 M90 94 L 82 86 M100 96 L 92 88" stroke-width="5"/>
+    <path d="M52 56 L 96 100" stroke="#e22335" stroke-width="1.6"/>
+  </symbol>
+
+  <symbol id="bust1" viewBox="0 0 200 240">
+    <path d="M14 240 C 18 186, 54 164, 100 164 C 146 164, 182 186, 186 240 Z"/>
+    <ellipse cx="100" cy="108" rx="34" ry="42"/>
+    <path d="M76 156 L 100 176 L 124 156 L 100 168 Z" fill="#c1121f"/>
+    <path d="M66 78 C 76 62, 124 62, 134 78 C 130 68, 70 68, 66 78 Z"/>
+  </symbol>
+  <symbol id="bust2" viewBox="0 0 200 240">
+    <path d="M14 240 C 18 190, 56 166, 100 166 C 144 166, 182 190, 186 240 Z"/>
+    <path d="M60 106 C 58 62, 76 46, 100 46 C 124 46, 142 62, 140 106 C 146 148, 138 174, 128 182 L 72 182 C 62 174, 54 148, 60 106 Z"/>
+    <ellipse cx="100" cy="112" rx="30" ry="38"/>
+    <path d="M62 76 C 76 56, 124 56, 138 76" fill="#c1121f" opacity=".55"/>
+  </symbol>
+  <symbol id="bust3" viewBox="0 0 200 240">
+    <path d="M14 240 C 18 186, 54 164, 100 164 C 146 164, 182 186, 186 240 Z"/>
+    <ellipse cx="100" cy="108" rx="33" ry="41"/>
+    <circle cx="84" cy="106" r="12"/><circle cx="116" cy="106" r="12"/>
+    <path d="M96 106 L 104 106 M70 104 L 60 100 M130 104 L 140 100"/>
+    <path d="M78 156 L 100 172 L 122 156" fill="#c1121f" opacity=".7"/>
+  </symbol>
+  <symbol id="bust4" viewBox="0 0 200 240">
+    <path d="M14 240 C 18 186, 54 164, 100 164 C 146 164, 182 186, 186 240 Z"/>
+    <path d="M64 104 C 62 64, 80 50, 100 50 C 120 50, 138 64, 136 104 C 132 96, 126 84, 110 82 C 92 80, 74 88, 64 104 Z"/>
+    <ellipse cx="100" cy="112" rx="30" ry="40"/>
+    <path d="M68 160 C 82 176, 118 176, 132 160 L 128 178 C 112 190, 88 190, 72 178 Z" fill="#c1121f"/>
+  </symbol>
+
+  <symbol id="book" viewBox="0 0 240 160">
+    <path d="M120 32 C 96 16, 60 12, 20 20 L 20 124 C 60 116, 96 120, 120 136 C 144 120, 180 116, 220 124 L 220 20 C 180 12, 144 16, 120 32 Z"/>
+    <path d="M120 32 L 120 136" stroke="#c1121f" stroke-width="2"/>
+    <path d="M34 40 L 104 48 M34 56 L 104 62 M34 72 L 96 78 M136 48 L 206 40 M136 62 L 206 56 M144 78 L 206 72" stroke="#f2ede4" stroke-width="1.4" opacity=".35"/>
+  </symbol>
+</svg>
+
+<!-- ============ atmosphere layers ============ -->
+<div class="grain"></div>
+<div class="scanlines"></div>
+<div class="vignette"></div>
+<div class="fx-bleed" id="bleed"></div>
+<div class="feathers">
+  <svg class="f1" viewBox="0 0 100 300"><use href="#feather"/></svg>
+  <svg class="f2" viewBox="0 0 100 300"><use href="#feather"/></svg>
+  <svg class="f3" viewBox="0 0 100 300"><use href="#feather"/></svg>
+</div>
+<div class="fx-flash" id="flash"></div>
+<div class="fx-scratch" id="scratch"></div>
+
+<!-- ============ deck ============ -->
+<main class="deck" id="deck">
+
+  <!-- 01 / COVER -->
+  <section class="slide p-cover is-active" data-title="封面">
+    <div class="stage">
+      <div class="stripe"></div>
+      <div class="moon"></div>
+      <svg class="magpie" viewBox="0 0 720 470"><use href="#magpie"/></svg>
+      <div class="topbar"><span class="mark"><i></i>CASE FILE NO. VII · 1957</span><span class="r">ROOKFEATHER HALL / 鸦羽庄园</span></div>
+      <div class="cover-copy">
+        <div class="kicker reveal" style="--d:100">A MURDER WRITTEN IN INK</div>
+        <h1 class="reveal glitch" data-t="雀影残章" style="--d:230">雀影残章</h1>
+        <div class="en reveal" style="--d:400">THE MAGPIE'S LAST CHAPTER</div>
+        <div class="tag reveal" style="--d:540">一桩写在书里的谋杀</div>
+      </div>
+      <div class="case reveal" style="--d:700">雾岭镇 · 冬 · 一份缺了最后一章的手稿</div>
+      <div class="enter reveal" style="--d:850">按 <b>→</b> 开启案卷</div>
+      <div class="footbar"><span class="rule"></span><span>THE MAGPIE'S LAST CHAPTER</span><span class="pg">01 / 09</span></div>
+    </div>
+  </section>
+
+  <!-- 02 / CONTENTS -->
+  <section class="slide p-contents" data-title="案卷目录">
+    <div class="stage">
+      <svg class="ghost-feather" viewBox="0 0 100 300"><use href="#feather"/></svg>
+      <div class="topbar"><span class="mark"><i></i>THE MAGPIE'S LAST CHAPTER</span><span class="r">INDEX / 目录</span></div>
+      <div class="left">
+        <div class="outline reveal" style="--d:120">CON<br>TENTS</div>
+        <div class="cn reveal" style="--d:300">案 卷 目 录</div>
+        <div class="note reveal" style="--d:460">六份材料，按被发现的次序装订。<br>请勿跳读——第七句从未被印出来过。</div>
+      </div>
+      <nav class="toc">
+        <div class="toc-item reveal" data-goto="2" style="--d:200"><span class="n">01</span><span class="t">案卷缘起<em>THE MISSING CHAPTER</em></span><span class="p">P.03</span></div>
+        <div class="toc-item reveal" data-goto="3" style="--d:270"><span class="n">02</span><span class="t">现场证物<em>THE LOCKED STUDY</em></span><span class="p">P.04</span></div>
+        <div class="toc-item reveal" data-goto="4" style="--d:340"><span class="n">03</span><span class="t">童谣密码<em>SEVEN MAGPIES</em></span><span class="p">P.05</span></div>
+        <div class="toc-item reveal" data-goto="5" style="--d:410"><span class="n">04</span><span class="t">四位来客<em>FOUR WITNESSES</em></span><span class="p">P.06</span></div>
+        <div class="toc-item reveal" data-goto="6" style="--d:480"><span class="n">05</span><span class="t">推理还原<em>THE RED THREAD</em></span><span class="p">P.07</span></div>
+        <div class="toc-item reveal" data-goto="7" style="--d:550"><span class="n">06</span><span class="t">最后一章<em>THE LAST PAGE</em></span><span class="p">P.08</span></div>
+      </nav>
+      <div class="footbar"><span class="rule"></span><span>CLICK ANY LINE TO ENTER</span><span class="pg">02 / 09</span></div>
+    </div>
+  </section>
+
+  <!-- 03 / DOSSIER -->
+  <section class="slide p-dossier" data-title="案卷缘起">
+    <div class="stage">
+      <div class="topbar"><span class="mark"><i></i>01 / THE MISSING CHAPTER</span><span class="r">案卷缘起</span></div>
+      <div class="head">
+        <div class="section-no reveal" style="--d:100">FILE 01</div>
+        <h2 class="title reveal" style="--d:200">一本书，<span class="red">两桩命案</span></h2>
+      </div>
+      <div class="spine"></div>
+      <div class="col a">
+        <div class="lbl reveal" style="--d:280">REALITY · 1957</div>
+        <h3 class="reveal" style="--d:340">现实：编辑的手稿</h3>
+        <p class="reveal" style="--d:400">资深编辑苏珊·莱兰收到畅销推理作家艾伦·康韦的新书校样。全书六章齐备，唯独<strong style="color:var(--paper);font-weight:400">第七章不翼而飞</strong>。</p>
+        <p class="reveal" style="--d:470">次日凌晨，作者被发现死于反锁的书房。桌上只留一枚喜鹊羽毛，和一行用红墨水写下的字。</p>
+      </div>
+      <div class="col b">
+        <div class="lbl reveal" style="--d:320">MANUSCRIPT · SAME WINTER</div>
+        <h3 class="reveal" style="--d:380">手稿：侦探的庄园</h3>
+        <p class="reveal" style="--d:440">同一年冬天，名侦探阿提克斯·庞德踏进雾岭镇的鸦羽庄园，调查一桩按童谣顺序发生的连环命案。</p>
+        <p class="reveal" style="--d:510">稿纸里的死者一个接一个出现；而现实中的死亡，正一页一页地追上手稿。</p>
+      </div>
+      <div class="pull">
+        <span class="q reveal" style="--d:620">「最后一章，被人撕掉了。」</span><span class="line"></span>
+      </div>
+      <div class="footbar"><span class="rule"></span><span>TWO STORIES · ONE BODY</span><span class="pg">03 / 09</span></div>
+    </div>
+  </section>
+
+  <!-- 04 / EVIDENCE -->
+  <section class="slide p-evidence" data-title="现场证物">
+    <div class="stage">
+      <div class="topbar"><span class="mark"><i></i>02 / THE LOCKED STUDY</span><span class="r">现场证物</span></div>
+      <div class="head" style="position:absolute;left:calc(96*var(--u));top:calc(126*var(--u));z-index:4">
+        <div class="section-no reveal" style="--d:100">FILE 02 · EXHIBITS</div>
+        <h2 class="title reveal" style="--d:190">反锁的<span class="red">书房</span></h2>
+      </div>
+      <div class="cards">
+        <div class="ev reveal" style="--d:280">
+          <span class="no">EXHIBIT A</span>
+          <svg class="ico" viewBox="0 0 120 120"><use href="#ico-clock"/></svg>
+          <h4>停摆的座钟</h4>
+          <p>指针停在十一点零七分，机芯却仍在走。有人拨过它。</p>
+        </div>
+        <div class="ev reveal" style="--d:360">
+          <span class="no">EXHIBIT B</span>
+          <svg class="ico" viewBox="0 0 120 120"><use href="#ico-brooch"/></svg>
+          <h4>喜鹊银胸针</h4>
+          <p>七颗石榴石，第七颗的镶口是空的——像是刚被取走。</p>
+        </div>
+        <div class="ev reveal" style="--d:440">
+          <span class="no">EXHIBIT C</span>
+          <svg class="ico" viewBox="0 0 120 120"><use href="#ico-page"/></svg>
+          <h4>壁炉里的半页稿</h4>
+          <p>烧剩的一行打字机字：「……她翻过了那一页」。</p>
+        </div>
+        <div class="ev reveal" style="--d:520">
+          <span class="no">EXHIBIT D</span>
+          <svg class="ico" viewBox="0 0 120 120"><use href="#ico-key"/></svg>
+          <h4>书脊里的钥匙</h4>
+          <p>门从内反锁，钥匙却夹在一册未拆封的校样书脊中。</p>
+        </div>
+      </div>
+      <div class="note reveal" style="--d:620">证物不会说谎，说谎的是排列它们的顺序。</div>
+      <div class="footbar"><span class="rule"></span><span>FOUR OBJECTS · ONE LIE</span><span class="pg">04 / 09</span></div>
+    </div>
+  </section>
+
+  <!-- 05 / RHYME -->
+  <section class="slide p-rhyme" data-title="童谣密码">
+    <div class="stage">
+      <div class="seven">7</div>
+      <div class="topbar"><span class="mark"><i></i>03 / SEVEN MAGPIES</span><span class="r">童谣密码</span></div>
+      <div class="head" style="position:absolute;left:calc(150*var(--u));top:calc(126*var(--u));z-index:4">
+        <div class="section-no reveal" style="--d:100">FILE 03 · THE NURSERY RHYME</div>
+        <h2 class="title reveal" style="--d:190">七只<span class="red">喜鹊</span></h2>
+      </div>
+      <div class="rhyme">
+        <div class="line reveal" style="--d:260"><span class="i">I</span><span class="tx">一只喜鹊报丧音，</span></div>
+        <div class="line reveal" style="--d:310"><span class="i">II</span><span class="tx">两只喜鹊数银铃，</span></div>
+        <div class="line reveal" style="--d:360"><span class="i">III</span><span class="tx">三只喜鹊绕回廊，</span></div>
+        <div class="line reveal" style="--d:410"><span class="i">IV</span><span class="tx">四只喜鹊守空厅，</span></div>
+        <div class="line reveal" style="--d:460"><span class="i">V</span><span class="tx">五只喜鹊衔烛火，</span></div>
+        <div class="line reveal" style="--d:510"><span class="i">VI</span><span class="tx">六只喜鹊数姓名，</span></div>
+        <div class="line seventh reveal" style="--d:570"><span class="i">VII</span><span class="tx"><span>七只喜鹊衔走了最后一个字……</span></span></div>
+      </div>
+      <div class="sidenote reveal" style="--d:660"><b>诗注</b>每少一只，庄园便少一人。<br>第七句，从未被印出来过。<br>它只存在于被撕去的那一章。</div>
+      <div class="footbar"><span class="rule"></span><span>ONE FOR SORROW · SEVEN FOR A SECRET</span><span class="pg">05 / 09</span></div>
+    </div>
+  </section>
+
+  <!-- 06 / SUSPECTS -->
+  <section class="slide p-suspects" data-title="四位来客">
+    <div class="stage">
+      <div class="topbar"><span class="mark"><i></i>04 / FOUR WITNESSES</span><span class="r">四位来客</span></div>
+      <div class="head" style="position:absolute;left:calc(96*var(--u));top:calc(126*var(--u));z-index:4">
+        <div class="section-no reveal" style="--d:100">FILE 04 · THE HOUSEHOLD</div>
+        <h2 class="title reveal" style="--d:190">四位来客，<span class="red">三份伪证</span></h2>
+      </div>
+      <div class="people">
+        <div class="person reveal" style="--d:270">
+          <svg class="sil" viewBox="0 0 200 240"><use href="#bust1"/></svg>
+          <h4>莫 顿</h4><div class="role">THE BUTLER / 管家</div>
+          <div class="say">「十一点整，我锁了<br>庄园所有的门。」</div>
+        </div>
+        <div class="person reveal" style="--d:350">
+          <svg class="sil" viewBox="0 0 200 240"><use href="#bust2"/></svg>
+          <h4>克莱尔</h4><div class="role">THE NIECE / 侄女</div>
+          <div class="say">「我从未进过书房，<br>连门把手都没碰过。」</div>
+        </div>
+        <div class="person reveal" style="--d:430">
+          <svg class="sil" viewBox="0 0 200 240"><use href="#bust3"/></svg>
+          <h4>费 尔</h4><div class="role">THE DOCTOR / 医生</div>
+          <div class="say">「他死于十一点零七分，<br>这一点我确定。」</div>
+        </div>
+        <div class="person flagged reveal" style="--d:510">
+          <svg class="sil" viewBox="0 0 200 240"><use href="#bust4"/></svg>
+          <h4>苏 珊</h4><div class="role">THE EDITOR / 编辑</div>
+          <div class="say">「我只读到第六章。<br>后面的稿子，没到过我手上。」</div>
+        </div>
+      </div>
+      <div class="note reveal" style="--d:620">他们都有不在场证明——除了时间本身。</div>
+      <div class="footbar"><span class="rule"></span><span>EVERY ALIBI IS A SENTENCE</span><span class="pg">06 / 09</span></div>
+    </div>
+  </section>
+
+  <!-- 07 / DEDUCTION -->
+  <section class="slide p-deduction" data-title="推理还原">
+    <div class="stage">
+      <div class="topbar"><span class="mark"><i></i>05 / THE RED THREAD</span><span class="r">推理还原</span></div>
+      <div class="head" style="position:absolute;left:calc(96*var(--u));top:calc(126*var(--u));z-index:4">
+        <div class="section-no reveal" style="--d:100">FILE 05 · RECONSTRUCTION</div>
+        <h2 class="title reveal" style="--d:190">把线索<span class="red">重新排一次</span></h2>
+      </div>
+      <div class="board reveal" style="--d:260">
+        <svg viewBox="0 0 1280 720" preserveAspectRatio="none">
+          <g fill="none" stroke="#c1121f" stroke-width="1.4" opacity=".85">
+            <path d="M170 286 C 260 248, 340 238, 410 272"/>
+            <path d="M170 286 C 148 350, 148 410, 170 456"/>
+            <path d="M410 272 C 520 280, 620 320, 680 376"/>
+            <path d="M170 456 C 270 492, 340 500, 410 486"/>
+            <path d="M410 486 C 530 470, 630 430, 680 376"/>
+            <path d="M410 272 C 450 340, 450 420, 410 486" opacity=".45" stroke-dasharray="5 7"/>
+          </g>
+          <g fill="#c1121f">
+            <circle cx="170" cy="286" r="4"/><circle cx="410" cy="272" r="4"/><circle cx="170" cy="456" r="4"/>
+            <circle cx="410" cy="486" r="4"/><circle cx="680" cy="376" r="5"/>
+          </g>
+          <circle cx="680" cy="376" r="15" fill="none" stroke="#e22335" stroke-width="1" opacity=".5"/>
+        </svg>
+      </div>
+      <div class="node n1 reveal" style="--d:330">座钟 · 11:07</div>
+      <div class="node n2 reveal" style="--d:380">灰烬残句</div>
+      <div class="node n3 reveal" style="--d:430">空着的镶口</div>
+      <div class="node n4 reveal" style="--d:480">反锁的门</div>
+      <div class="node n5 reveal" style="--d:530">缺失的第七句</div>
+      <div class="conclusion">
+        <div class="k reveal" style="--d:400">DEDUCTION</div>
+        <h3 class="reveal" style="--d:470">死亡不是发生在书房，<br>而是发生在<span style="color:var(--blood2)">稿纸上</span>。</h3>
+        <p class="reveal" style="--d:560">有人照着未写完的手稿，把虚构一页一页搬进了现实。座钟、钥匙、胸针，都只是排版时留下的标点。</p>
+      </div>
+      <div class="steps">
+        <div class="reveal" style="--d:590"><span>①</span>钟面记的不是死亡时刻，是稿纸被投进壁炉的时刻。</div>
+        <div class="reveal" style="--d:630"><span>②</span>钥匙藏在书脊，说明门是被「书」从里面锁上的。</div>
+        <div class="reveal" style="--d:670"><span>③</span>第七句指向的不是死者，是写下它、又读完全稿的人。</div>
+      </div>
+      <div class="footbar"><span class="rule"></span><span>FOLLOW THE THREAD, NOT THE CLOCK</span><span class="pg">07 / 09</span></div>
+    </div>
+  </section>
+
+  <!-- 08 / LAST CHAPTER -->
+  <section class="slide p-last" data-title="最后一章">
+    <div class="stage">
+      <div class="topbar"><span class="mark"><i></i>06 / THE LAST PAGE</span><span class="r">最后一章</span></div>
+      <div class="paper reveal" style="--d:120"></div>
+      <div class="holes"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="sheet">
+        <div class="meta reveal" style="--d:280">CHAPTER VII · THE PAGE THAT WAS TORN OUT</div>
+        <h2 class="reveal" style="--d:380">凶手，是读到<br>最后一页的人。</h2>
+        <div class="rule reveal" style="--d:460"></div>
+        <p class="reveal" style="--d:520">作者把真相写进了最后一章，也把自己预先写成了死者。</p>
+        <p class="reveal" style="--d:570">编辑撕下那一页，现实便照着残缺的稿子，继续往下发生。</p>
+        <p class="reveal" style="--d:620">而那一章的副本，早在案发前就寄给了每一位读者。</p>
+      </div>
+      <div class="stain"></div>
+      <div class="fourth reveal" style="--d:720">此刻，正读着这一页的，是你。</div>
+      <div class="footbar"><span class="rule"></span><span>THE READER IS THE LAST WITNESS</span><span class="pg">08 / 09</span></div>
+    </div>
+  </section>
+
+  <!-- 09 / END -->
+  <section class="slide p-end" data-title="结语">
+    <div class="stage">
+      <div class="stripe" style="position:absolute;left:0;top:0;bottom:0;width:calc(9*var(--u));background:var(--blood)"></div>
+      <div class="moon2"></div>
+      <svg class="fly" viewBox="0 0 430 280"><use href="#fly"/></svg>
+      <div class="topbar"><span class="mark"><i></i>CASE CLOSED? / 1957</span><span class="r">ROOKFEATHER HALL</span></div>
+      <div class="center">
+        <h2 class="reveal glitch" data-t="本案，尚未完结" style="--d:180">本案，尚未完结</h2>
+        <div class="en reveal" style="--d:340"><s>THE END</s> &nbsp;/&nbsp; NOT THE END</div>
+        <div class="close reveal" style="--d:480">现在，请合上这一页。</div>
+      </div>
+      <div class="credit reveal" style="--d:620">课程第四次作业 · 悬疑推理主题演示 · 2026</div>
+      <button class="replay reveal" style="--d:700" id="replay">↺ 回到封面</button>
+      <div class="footbar"><span class="rule"></span><span>ONE FOR SORROW, SEVEN FOR A SECRET</span><span class="pg">09 / 09</span></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ HUD ============ -->
+<div class="ui brand">雀影残章 <i></i> <span>CASE VII</span></div>
+<div class="ui tools">
+  <button class="tool" id="btnExport">⇩ 导出</button>
+  <button class="tool" id="btnFull">⛶ 全屏</button>
+</div>
+<div class="ui export-menu" id="exportMenu">
+  <h5>EXPORT / 导出</h5>
+  <button data-act="print">打印 / 另存为 PDF <small>⌘P</small></button>
+  <button data-act="pdf">下载 PDF 文件 <small>.pdf</small></button>
+  <button data-act="pptx">下载 PPTX 文件 <small>.pptx</small></button>
+  <div class="sep"></div>
+  <button data-act="first">回到封面 <small>HOME</small></button>
+  <button data-act="full">进入全屏演示 <small>F</small></button>
+</div>
+<div class="ui hud">
+  <button class="navbtn" id="prev" aria-label="上一页">←</button>
+  <div class="progress" id="progress"><div class="bar" id="bar"></div><div class="dots" id="dots"></div></div>
+  <span class="pager" id="pager"><b>01</b> / 09</span>
+  <button class="navbtn" id="next" aria-label="下一页">→</button>
+</div>
+<div class="ui hint">← → 翻页 · F 全屏 · P 打印 · 点击目录可跳转</div>
+<div class="ui chapter" id="chapterLabel">封面 / COVER</div>
+<div class="ui toast" id="toast"></div>
+<div class="edge l" id="edgeL"></div><div class="edge r" id="edgeR"></div>
+
+<script>
+(function(){
+  "use strict";
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length, cur = 0, locked = false;
+  var deck = document.getElementById('deck');
+  var bar = document.getElementById('bar'), dots = document.getElementById('dots');
+  var pager = document.getElementById('pager'), chapterLabel = document.getElementById('chapterLabel');
+  var flash = document.getElementById('flash'), scratch = document.getElementById('scratch'), bleed = document.getElementById('bleed');
+  var toastEl = document.getElementById('toast'), exportMenu = document.getElementById('exportMenu');
+  var chapters = ['封面 / COVER','案卷目录 / INDEX','案卷缘起 / FILE 01','现场证物 / FILE 02','童谣密码 / FILE 03','四位来客 / FILE 04','推理还原 / FILE 05','最后一章 / FILE 06','结语 / END'];
+
+  /* scale unit: design grid is 1280 x 720 */
+  function resize(){
+    var st = document.querySelector('.slide.is-active .stage') || document.querySelector('.stage');
+    if(!st) return;
+    var w = st.getBoundingClientRect().width;
+    document.documentElement.style.setProperty('--u', (w/1280) + 'px');
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  /* progress dots */
+  slides.forEach(function(_,i){
+    var d = document.createElement('i');
+    d.addEventListener('click', function(e){ e.stopPropagation(); go(i); });
+    dots.appendChild(d);
+  });
+  var dotEls = Array.prototype.slice.call(dots.children);
+
+  function pad(n){ return n<10 ? '0'+n : ''+n; }
+
+  function fx(){
+    flash.classList.remove('run'); scratch.classList.remove('run');
+    void flash.offsetWidth;
+    flash.classList.add('run'); scratch.classList.add('run');
+    bleed.classList.add('on');
+    setTimeout(function(){ bleed.classList.remove('on'); }, 520);
+  }
+
+  function go(n, silent){
+    n = Math.max(0, Math.min(total-1, n));
+    if(n === cur || locked) return;
+    locked = true;
+    var old = slides[cur];
+    old.classList.add('is-leaving');
+    old.classList.remove('is-active');
+    var next = slides[n];
+    /* reset reveal stagger so animations replay */
+    next.querySelectorAll('.reveal').forEach(function(el){
+      el.style.transition='none'; el.style.opacity='0';
+    });
+    void next.offsetWidth;
+    next.querySelectorAll('.reveal').forEach(function(el){
+      el.style.transition=''; el.style.opacity='';
+    });
+    next.classList.add('is-active');
+    cur = n;
+    if(!silent) fx();
+    bar.style.width = ((cur)/(total-1)*100) + '%';
+    dotEls.forEach(function(d,i){ d.classList.toggle('on', i<=cur); });
+    pager.innerHTML = '<b>'+pad(cur+1)+'</b> / '+pad(total);
+    chapterLabel.textContent = chapters[cur];
+    document.getElementById('prev').disabled = (cur===0);
+    document.getElementById('next').disabled = (cur===total-1);
+    if(location.hash !== '#/'+ (cur+1)) history.replaceState(null,'','#/'+(cur+1));
+    setTimeout(function(){
+      old.classList.remove('is-leaving');
+      locked = false;
+    }, 920);
+  }
+
+  /* init state */
+  (function init(){
+    var h = parseInt((location.hash||'').replace('#/','') ,10);
+    if(h>=2 && h<=total){
+      var s = slides[h-1];
+      slides[0].classList.remove('is-active');
+      s.classList.add('is-active');
+      cur = h-1;
+    }
+    bar.style.width = ((cur)/(total-1)*100) + '%';
+    dotEls.forEach(function(d,i){ d.classList.toggle('on', i<=cur); });
+    pager.innerHTML = '<b>'+pad(cur+1)+'</b> / '+pad(total);
+    chapterLabel.textContent = chapters[cur];
+    document.getElementById('prev').disabled = (cur===0);
+    document.getElementById('next').disabled = (cur===total-1);
+  })();
+
+  /* navigation */
+  document.getElementById('prev').addEventListener('click',function(){ go(cur-1); });
+  document.getElementById('next').addEventListener('click',function(){ go(cur+1); });
+  document.getElementById('edgeL').addEventListener('click',function(){ go(cur-1); });
+  document.getElementById('edgeR').addEventListener('click',function(){ go(cur+1); });
+  document.getElementById('replay').addEventListener('click',function(){ go(0); });
+  document.querySelectorAll('[data-goto]').forEach(function(el){
+    el.addEventListener('click',function(){ go(parseInt(el.getAttribute('data-goto'),10)); });
+  });
+  document.getElementById('progress').addEventListener('click',function(e){
+    var r=this.getBoundingClientRect();
+    go(Math.round((e.clientX-r.left)/r.width*(total-1)));
+  });
+  document.addEventListener('keydown',function(e){
+    var k=e.key;
+    if(k==='ArrowRight'||k==='ArrowDown'||k===' '||k==='PageDown'||k==='Enter'){ e.preventDefault(); go(cur+1); }
+    else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'||k==='Backspace'){ e.preventDefault(); go(cur-1); }
+    else if(k==='Home'){ go(0); }
+    else if(k==='End'){ go(total-1); }
+    else if(k==='f'||k==='F'){ toggleFull(); }
+    else if(k==='p'||k==='P'){ window.print(); }
+    else if(k==='Escape'){ exportMenu.classList.remove('open'); }
+  });
+  var wheelLock=false;
+  window.addEventListener('wheel',function(e){
+    if(Math.abs(e.deltaY)<12 && Math.abs(e.deltaX)<12) return;
+    if(wheelLock) return;
+    wheelLock=true; setTimeout(function(){ wheelLock=false; },900);
+    go(cur + ((e.deltaY+e.deltaX)>0 ? 1 : -1));
+  },{passive:true});
+  var tsx=0,tsy=0;
+  window.addEventListener('touchstart',function(e){ tsx=e.changedTouches[0].clientX; tsy=e.changedTouches[0].clientY; },{passive:true});
+  window.addEventListener('touchend',function(e){
+    var dx=e.changedTouches[0].clientX-tsx, dy=e.changedTouches[0].clientY-tsy;
+    if(Math.abs(dx)>48 || Math.abs(dy)>48) go(cur + ((dx+dy)<0?1:-1));
+  },{passive:true});
+
+  /* fullscreen */
+  function toggleFull(){
+    if(!document.fullscreenElement){ (document.documentElement.requestFullscreen||function(){}).call(document.documentElement); }
+    else { document.exitFullscreen && document.exitFullscreen(); }
+  }
+  document.getElementById('btnFull').addEventListener('click',toggleFull);
+
+  /* toast */
+  var toastTimer;
+  function toast(msg){
+    toastEl.textContent=msg; toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){ toastEl.classList.remove('show'); },2600);
+  }
+
+  /* export helpers */
+  /* keep the access credential (if any) attached to same-directory assets */
+  function assetUrl(name){ return name + (location.search || ''); }
+  function download(url,name){
+    var a=document.createElement('a'); a.href=url; a.download=name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function hasFile(url){
+    return fetch(url,{method:'HEAD'}).then(function(r){ return r.ok; }).catch(function(){ return false; });
+  }
+  function loadScript(src){
+    return new Promise(function(res,rej){
+      var s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s);
+    });
+  }
+
+  /* browser-side PPTX generation (fallback when no static file beside this page) */
+  function buildPptx(PptxGenJS){
+    var pptx=new PptxGenJS();
+    pptx.layout='LAYOUT_16x9';
+    pptx.author='雀影残章'; pptx.subject='悬疑推理主题演示';
+    pptx.title='雀影残章 · 一桩写在书里的谋杀';
+    var BG='0A0808', RED='C1121F', WHITE='F7F4EE', GREY='8C857C';
+    slides.forEach(function(sl,i){
+      var s=pptx.addSlide();
+      s.background={color:BG};
+      /* side stripe + rules */
+      s.addShape(pptx.ShapeType.rect,{x:0,y:0,w:0.09,h:7.5,line:{color:RED},fill:{color:RED}});
+      s.addShape(pptx.ShapeType.line,{x:0.72,y:0.62,w:11.9,h:0,line:{color:'3A3430',width:0.75}});
+      s.addText('CASE FILE NO. VII · 1957',{x:0.72,y:0.28,w:5,h:0.25,fontSize:9,fontFace:'Georgia',color:GREY,charSpacing:3});
+      s.addText(pad(i+1)+' / '+pad(total),{x:11.2,y:0.28,w:1.4,h:0.25,fontSize:9,fontFace:'Georgia',color:RED,align:'right',charSpacing:2});
+      /* titles */
+      var h=sl.querySelector('h1,h2');
+      var title=h?h.textContent.trim():sl.getAttribute('data-title');
+      var lines=[];
+      sl.querySelectorAll('.toc-item .t, .ev h4, .person h4, .rhyme .tx, .steps div, .sheet p, .col p, .sheet h2').forEach(function(el){ lines.push(el.textContent.trim()); });
+      if(i===0){
+        s.addShape(pptx.ShapeType.ellipse,{x:8.1,y:0.5,w:4.2,h:4.2,line:{color:RED},fill:{color:'8B0817'}});
+        s.addText(title,{x:0.9,y:1.9,w:7.6,h:1.5,fontSize:54,fontFace:'Songti SC',color:WHITE,bold:false,charSpacing:6});
+        s.addText('THE MAGPIE\'S LAST CHAPTER',{x:0.95,y:3.5,w:7,h:0.4,fontSize:16,fontFace:'Georgia',color:WHITE,charSpacing:5});
+        s.addText('一桩写在书里的谋杀',{x:0.95,y:4.15,w:7,h:0.4,fontSize:17,fontFace:'Songti SC',color:GREY,charSpacing:6});
+        s.addText('雾岭镇 · 冬 · 一份缺了最后一章的手稿',{x:0.95,y:6.3,w:8,h:0.3,fontSize:11,fontFace:'Songti SC',color:GREY});
+      } else {
+        s.addText(title,{x:0.9,y:1.05,w:11,h:0.8,fontSize:36,fontFace:'Songti SC',color:WHITE,charSpacing:3});
+        s.addShape(pptx.ShapeType.rect,{x:0.92,y:1.95,w:0.9,h:0.045,line:{color:RED},fill:{color:RED}});
+        var body=lines.slice(0,9).join('\n');
+        if(body){
+          s.addText(body,{x:0.95,y:2.3,w:11,h:4.2,fontSize:14,fontFace:'Songti SC',color:'C9C2B8',
+            lineSpacingMultiple:1.55,breakLine:false,valign:'top'});
+        }
+        var note=sl.querySelector('.note,.fourth,.sidenote b,.pull .q,.close,.credit');
+        if(note) s.addText(note.textContent.trim(),{x:0.95,y:6.45,w:11,h:0.45,fontSize:13,fontFace:'Songti SC',color:RED});
+      }
+      s.addShape(pptx.ShapeType.line,{x:0.72,y:6.95,w:11.9,h:0,line:{color:'3A3430',width:0.75}});
+      s.addText('THE MAGPIE\'S LAST CHAPTER',{x:0.72,y:7.06,w:8,h:0.25,fontSize:8,fontFace:'Georgia',color:'5B5650',charSpacing:3});
+    });
+    return pptx.writeFile({fileName:'雀影残章.pptx'});
+  }
+
+  async function doPptx(){
+    var name='雀影残章.pptx', url=assetUrl(name);
+    if(await hasFile(url)){ download(url,name); toast('已开始下载 PPTX'); return; }
+    toast('正在生成 PPTX，请稍候…');
+    try{
+      await loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
+      await buildPptx(window.PptxGenJS);
+      toast('PPTX 已生成');
+    }catch(err){
+      toast('导出失败：请在能访问 CDN 的网络下重试，或联系作者索取文件');
+    }
+  }
+  async function doPdf(){
+    var name='雀影残章.pdf', url=assetUrl(name);
+    if(await hasFile(url)){ download(url,name); toast('已开始下载 PDF'); }
+    else { toast('使用浏览器「打印 → 另存为 PDF」即可导出'); setTimeout(function(){ window.print(); },700); }
+  }
+
+  document.getElementById('btnExport').addEventListener('click',function(e){
+    e.stopPropagation(); exportMenu.classList.toggle('open');
+  });
+  document.addEventListener('click',function(e){
+    if(!exportMenu.contains(e.target) && e.target.id!=='btnExport') exportMenu.classList.remove('open');
+  });
+  exportMenu.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    var act=b.getAttribute('data-act');
+    exportMenu.classList.remove('open');
+    if(act==='print'){ toast('在打印窗口选择「另存为 PDF」'); setTimeout(function(){ window.print(); },500); }
+    else if(act==='pdf'){ doPdf(); }
+    else if(act==='pptx'){ doPptx(); }
+    else if(act==='first'){ go(0); }
+    else if(act==='full'){ toggleFull(); }
+  });
+
+  /* print: force every slide rendered before the print dialog */
+  window.addEventListener('beforeprint',function(){
+    slides.forEach(function(s){ s.classList.add('is-active'); s.classList.remove('is-leaving'); });
+    resize();
+  });
+  window.addEventListener('afterprint',function(){
+    slides.forEach(function(s,i){ s.classList.toggle('is-active', i===cur); });
+    resize();
+  });
+
+  /* autoplay ambience: an occasional barely-there flicker */
+  setInterval(function(){
+    if(document.hidden) return;
+    bleed.style.transition='opacity .16s ease';
+    bleed.classList.add('on');
+    setTimeout(function(){ bleed.classList.remove('on'); bleed.style.transition=''; },170);
+  }, 19000);
+})();
+</script>
+</body>
+</html>
